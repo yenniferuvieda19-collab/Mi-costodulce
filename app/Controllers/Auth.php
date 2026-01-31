@@ -14,7 +14,7 @@ class Auth extends BaseController
         return view('auth/login');
     }
 
-    // Validación de credenciales contra la tabla 'usuarios'
+    // Validación de credenciales
     public function ingresar()
     {
         $session = session();
@@ -37,25 +37,23 @@ class Auth extends BaseController
         return redirect()->back()->with('error', 'Credenciales inválidas.');
     }
 
-    // Cierra la sesión del usuario
     public function salir()
     {
         session()->destroy();
-        return redirect()->to(base_url('login'))->with('mensaje', '¡Sesión cerrada! Gracias por trabajar en Mi Costo Dulce.');
+        return redirect()->to(base_url('login'))->with('mensaje', '¡Sesión cerrada!');
     }
 
-    // Muestra la vista de registro
     public function registro()
     {
         return view('auth/registro');
     }
 
-    // Procesa el registro de nuevos usuarios
     public function registrar()
     {
         $model = new UsuarioModel();
 
         $nombre_negocio = $this->request->getPost('nombre_negocio');
+        $email = $this->request->getPost('email');
         $email = $this->request->getPost('email');
         $password = $this->request->getPost('password');
 
@@ -66,7 +64,6 @@ class Auth extends BaseController
             return redirect()->back()->with('error', 'Todos los campos son obligatorios.');
         }
 
-        // Validamos que coincidan
         if ($password !== $password_confirm) {
             return redirect()->back()->withInput()->with('error', 'Las contraseñas no coinciden.');
         }
@@ -76,27 +73,23 @@ class Auth extends BaseController
         }
 
         if (strlen($password) < 6) {
-            return redirect()->back()->with('error', 'La contraseña debe tener al menos 6 caracteres.');
+            return redirect()->back()->with('error', 'La contraseña debe tener 6+ caracteres.');
         }
 
-        $data = [
+        $model->insert([
             'Nombre' => $nombre_negocio,
             'Correo' => $email,
             'Contraseña' => password_hash($password, PASSWORD_BCRYPT)
-        ];
+        ]);
 
-        $model->insert($data);
-
-        return redirect()->to(base_url('login'))->with('mensaje', 'Registro exitoso. ¡Bienvenido a Mi Costo Dulce!');
+        return redirect()->to(base_url('login'))->with('mensaje', 'Registro exitoso.');
     }
 
-    // Muestra la vista para solicitar recuperación de clave
     public function recuperar()
     {
         return view('auth/recuperar');
     }
 
-    // Procesa el envío del correo de recuperación
     public function enviarRecuperacion()
     {
         $model = new UsuarioModel();
@@ -104,7 +97,7 @@ class Auth extends BaseController
         // recibe la info del formulario de recuperar
 
         if (empty($email)) {
-            return redirect()->back()->with('error', 'Por favor, ingresa tu correo electrónico.');
+            return redirect()->back()->with('error', 'Ingresa tu correo.');
         }
 
 
@@ -240,8 +233,8 @@ class Auth extends BaseController
         }
 
         $ingredientesModel = new IngredienteModel();
+        $ingredientesModel = new IngredienteModel();
         $recetasModel = new RecetaModel();
-
         $idUsuario = session()->get('Id_usuario');
 
         $data = [
